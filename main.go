@@ -1,26 +1,27 @@
+
 package main
 
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
 )
 
-// report_generator - Generate data reports
-func report_generator(path string) {
-	fmt.Println("========================================")
-	fmt.Println("  Report-Generator")
-	fmt.Println("  Generate data reports")
-	fmt.Println("========================================")
-	fmt.Println()
-	fmt.Println("Target:", path)
-	fmt.Println("Processing...")
-	fmt.Println("Done!")
-}
-
 func main() {
-	path := "."
+	dir := "."
 	if len(os.Args) > 1 {
-		path = os.Args[1]
+		dir = os.Args[1]
 	}
-	report_generator(path)
+	var b strings.Builder
+	b.WriteString("# Report\n\n| File | Size |\n|---|---|\n")
+	filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
+		if err != nil || info.IsDir() {
+			return nil
+		}
+		b.WriteString("| " + p + " | " + strconv.FormatInt(info.Size(), 10) + " |\n")
+		return nil
+	})
+	fmt.Print(b.String())
 }
